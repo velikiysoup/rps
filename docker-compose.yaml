@@ -1,0 +1,47 @@
+x-common: &common
+  image: rps:cpu
+  build:
+    context: .
+    args:
+      TORCH_VARIANT: cpu
+  volumes:
+    - ./data:/app/data
+    - ./weights:/app/weights
+    - ./outputs:/app/outputs
+
+services:
+  download:
+    <<: *common
+    entrypoint: ["bash", "scripts/download_data.sh"]
+    volumes:
+      - ./data:/app/data
+      - ${HOME}/.kaggle:/root/.kaggle:ro
+    profiles: ["tools"]
+
+  train:
+    <<: *common
+    command: ["scripts/train.py", "--models", "Simple", "ShuffleNet"]
+
+  predict:
+    <<: *common
+    command: ["scripts/predict.py", "data/raw/paper", "--model", "ShuffleNet"]
+    profiles: ["tools"]
+
+  benchmark:
+    <<: *common
+    command: ["scripts/benchmark_cpu.py", "--threads", "4"]
+    cpus: 4
+    profiles: ["tools"]
+
+  gradcam:
+    <<: *common
+    command: ["scripts/gradcam.py", "--models", "Simple", "ShuffleNet"]
+    profiles: ["tools"]
+  plot:
+    <<: *common
+    command: ["scripts/plot_history.py"]
+    profiles: ["tools"]
+  acc:
+    <<: *common
+    command: ["scripts/val_accuracy.py"]
+    profiles: ["tools"]

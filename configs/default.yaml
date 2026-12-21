@@ -1,0 +1,28 @@
+seed: 42
+
+data:
+  val_size: 0.25
+  image_size: [300, 200]      # (W, H)
+  mean: [0.485, 0.456, 0.406]
+  std: [0.229, 0.224, 0.225]
+
+train:
+  batch_size: 64
+  lr: 0.001
+  models:
+    Simple:
+      epochs: 15
+      pretrained: false
+    ShuffleNet:
+      epochs: 10
+      pretrained: true
+
+benchmark:
+  batch_sizes: [1, 32]
+  threads: 4
+  runs: 50
+  warmup: 10
+
+gradcam:
+  per_class: 2
+  ncols: 3
